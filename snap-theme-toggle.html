@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Snap — Theme Toggle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ─── CSS Variables ─────────────────────────────────────── */
+    :root {
+      --bg:          #0e0c0a;
+      --bg2:         #161310;
+      --surface:     rgba(255,255,255,0.04);
+      --border:      rgba(255,255,255,0.09);
+      --text-main:   #f0ead8;
+      --text-sub:    #9e9080;
+      --accent:      #c9a84c;
+      --accent-dim:  rgba(201,168,76,0.18);
+      --grain:       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E");
+    }
+
+    body.light-mode {
+      --bg:          #f5f0e8;
+      --bg2:         #ece5d6;
+      --surface:     rgba(0,0,0,0.04);
+      --border:      rgba(0,0,0,0.09);
+      --text-main:   #1a1610;
+      --text-sub:    #7a6e5f;
+      --accent:      #9a6f28;
+      --accent-dim:  rgba(154,111,40,0.13);
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.5s ease, color 0.5s ease;
+      cursor: default;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: var(--grain);
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ─── Layout ────────────────────────────────────────────── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 48px 140px;
+    }
+
+    /* ─── Header ────────────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 100px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      transition: border-color 0.5s;
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      transition: color 0.5s;
+    }
+
+    .tagline {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      transition: color 0.5s;
+    }
+
+    /* ─── Hero ──────────────────────────────────────────────── */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      margin-bottom: 80px;
+    }
+
+    .hero-left {}
+
+    .issue-label {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent-dim);
+      padding: 4px 12px;
+      margin-bottom: 32px;
+      transition: color 0.5s, border-color 0.5s;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 5vw, 4.8rem);
+      font-weight: 300;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      transition: color 0.5s;
+      margin-bottom: 28px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+      transition: color 0.5s;
+    }
+
+    .hero-body {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: var(--text-sub);
+      max-width: 36ch;
+      transition: color 0.5s;
+    }
+
+    .hero-right {
+      padding-top: 60px;
+    }
+
+    .pull-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.4rem, 2.2vw, 2rem);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.45;
+      color: var(--text-main);
+      border-left: 2px solid var(--accent);
+      padding-left: 28px;
+      transition: color 0.5s, border-color 0.5s;
+      margin-bottom: 24px;
+    }
+
+    .pull-attr {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      padding-left: 30px;
+      transition: color 0.5s;
+    }
+
+    /* ─── Glassmorphism Card ────────────────────────────────── */
+    .glass-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border-radius: 2px;
+      padding: 52px 48px;
+      margin-bottom: 80px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.5s, border-color 0.5s;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.4;
+      transition: opacity 0.5s;
+    }
+
+    .glass-card-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 8rem;
+      font-weight: 300;
+      line-height: 1;
+      color: var(--border);
+      position: absolute;
+      top: 12px;
+      right: 32px;
+      transition: color 0.5s;
+      user-select: none;
+    }
+
+    .glass-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      transition: color 0.5s;
+    }
+
+    .glass-card p {
+      font-size: 0.875rem;
+      line-height: 1.8;
+      color: var(--text-sub);
+      max-width: 72ch;
+      transition: color 0.5s;
+    }
+
+    .glass-card p + p { margin-top: 14px; }
+
+    /* ─── Columns ───────────────────────────────────────────── */
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-bottom: 80px;
+    }
+
+    .col-item {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      transition: border-color 0.5s;
+    }
+
+    .col-item h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      transition: color 0.5s;
+    }
+
+    .col-item p {
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: var(--text-sub);
+      transition: color 0.5s;
+    }
+
+    /* ─── Divider ───────────────────────────────────────────── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 60px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      transition: background 0.5s;
+    }
+
+    .divider span {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      transition: color 0.5s;
+    }
+
+    /* ─── Snap Toast ────────────────────────────────────────── */
+    .snap-toast {
+      position: fixed;
+      top: 36px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--accent);
+      color: #0e0c0a;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 10px 28px;
+      border-radius: 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+
+    .snap-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── Webcam Circle ─────────────────────────────────────── */
+    .cam-wrapper {
+      position: fixed;
+      bottom: 32px;
+      right: 36px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cam-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      transition: color 0.5s;
+    }
+
+    .cam-ring {
+      position: relative;
+      width: 108px;
+      height: 108px;
+    }
+
+    /* Animated SVG ring */
+    .cam-ring svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: spin 8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .cam-ring svg circle {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 8;
+      opacity: 0.6;
+      transition: stroke 0.5s;
+    }
+
+    .cam-clip {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #000;
+    }
+
+    #webcam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    #landmark-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: scaleX(-1);
+      pointer-events: none;
+    }
+
+    /* Pinch indicator dot */
+    .pinch-dot {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-sub);
+      border: 1.5px solid var(--bg);
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .pinch-dot.active {
+      background: var(--accent);
+      transform: scale(1.3);
+    }
+
+    /* ─── Gesture HUD ───────────────────────────────────────── */
+    .gesture-hud {
+      position: fixed;
+      bottom: 36px;
+      left: 36px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      width: 60px;
+      transition: color 0.5s;
+    }
+
+    .hud-bar-track {
+      width: 100px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      transition: background 0.5s;
+    }
+
+    .hud-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.08s linear, background 0.5s;
+    }
+
+    .hud-bar-fill.danger { background: #e05a5a; }
+
+    .hud-mode {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      transition: color 0.5s;
+    }
+
+    /* ─── Responsive ────────────────────────────────────────── */
+    @media (max-width: 720px) {
+      .page { padding: 48px 24px 160px; }
+      .hero { grid-template-columns: 1fr; gap: 40px; }
+      .hero-right { padding-top: 0; }
+      .columns { grid-template-columns: 1fr; gap: 28px; }
+      .glass-card { padding: 36px 28px; }
+      .glass-card-number { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Snap Toast ── -->
+  <div class="snap-toast" id="snapToast">✦ Theme Toggled</div>
+
+  <!-- ── Page Content ── -->
+  <div class="page">
+    <header>
+      <span class="logo">Obscura</span>
+      <span class="tagline">Volume XII &nbsp;·&nbsp; The Gesture Issue</span>
+    </header>
+
+    <section class="hero">
+      <div class="hero-left">
+        <span class="issue-label">Featured Essay</span>
+        <h1>The Language<br/>of <em>Gesture</em><br/>Speaks First</h1>
+        <p class="hero-body">
+          Long before written script, before the first syllable was ever sounded, human hands
+          drew meaning from the air. Pinch the light. Release the dark. The oldest interface
+          was always already there — five fingers and an intention.
+        </p>
+      </div>
+      <div class="hero-right">
+        <p class="pull-quote">
+          "To gesture is to think aloud with the body; the hand arrives at meaning before the mouth can name it."
+        </p>
+        <p class="pull-attr">— Dr. Elara Voss, Embodied Cognition Lab</p>
+      </div>
+    </section>
+
+    <div class="glass-card">
+      <span class="glass-card-number">01</span>
+      <h2>On the Phenomenology of the Snap</h2>
+      <p>
+        The snap is among the most compressed gestures in the human repertoire: a spring-loaded
+        tension between thumb and middle finger, wound to a threshold, then released in an instant of
+        kinetic punctuation. Neurologically, the act fires a burst signal — a discrete event, not a
+        continuous flow — making it ideally suited as a binary trigger for machine interfaces.
+      </p>
+      <p>
+        When MediaPipe tracks the arc between landmark 4 and landmark 12, it is measuring exactly
+        this tension. The proximity below a normalized threshold of 0.07 constitutes the pinch.
+        The rapid exceedance of a release threshold of 0.11 constitutes the snap. Between these
+        two moments, a world flips.
+      </p>
+    </div>
+
+    <div class="divider"><span>Correspondence</span></div>
+
+    <div class="columns">
+      <div class="col-item">
+        <h3>Proximity &amp; Presence</h3>
+        <p>
+          The near-field of the body — the space from elbow to fingertip — has always been
+          the domain of the intimate and the instrumental. Tools are held here. Loved ones
+          are touched here. So too, now, are machines addressed.
+        </p>
+      </div>
+      <div class="col-item">
+        <h3>Dark &amp; Light</h3>
+        <p>
+          Interface themes are not merely aesthetic choices; they are circadian ones. The
+          shift from dark to light mirrors the turn of a lamp, the lifting of a shade — 
+          gestures embedded so deeply in domestic ritual as to be nearly involuntary.
+        </p>
+      </div>
+      <div class="col-item">
+        <h3>Cooldown &amp; Intention</h3>
+        <p>
+          A 1.5-second cooldown after a snap is not a limitation — it is a grammar rule.
+          It enforces the distinction between an intentional gesture and an involuntary one,
+          lending the interface a quality of attentive listening.
+        </p>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <span class="glass-card-number">02</span>
+      <h2>Instructions for the Reader</h2>
+      <p>
+        Allow camera access. Hold your hand in front of the lens. Bring your thumb and middle
+        finger together — a pinch — then release them briskly. The snap will be detected.
+        The theme will change. Observe: the transition takes exactly 500 milliseconds, and will
+        not respond again for 1.5 seconds. Gesture deliberately. The interface rewards intention.
+      </p>
+    </div>
+  </div>
+
+  <!-- ── Gesture HUD ── -->
+  <div class="gesture-hud">
+    <div class="hud-row">
+      <span class="hud-label">Pinch</span>
+      <div class="hud-bar-track">
+        <div class="hud-bar-fill" id="pinchBar"></div>
+      </div>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Mode</span>
+      <span class="hud-mode" id="hudMode">Dark</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">State</span>
+      <span class="hud-mode" id="hudState" style="color: var(--text-sub)">Ready</span>
+    </div>
+  </div>
+
+  <!-- ── Webcam Circle ── -->
+  <div class="cam-wrapper">
+    <div class="cam-ring">
+      <svg viewBox="0 0 108 108">
+        <circle cx="54" cy="54" r="50"/>
+      </svg>
+      <div class="cam-clip">
+        <video id="webcam-video" autoplay muted playsinline></video>
+        <canvas id="landmark-canvas"></canvas>
+      </div>
+      <div class="pinch-dot" id="pinchDot"></div>
+    </div>
+    <span class="cam-label">Snap to toggle</span>
+  </div>
+
+  <!-- ── MediaPipe CDN ── -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <script>
+    /* ─── Elements ────────────────────────────────────────── */
+    const videoEl      = document.getElementById('webcam-video');
+    const canvasEl     = document.getElementById('landmark-canvas');
+    const ctx          = canvasEl.getContext('2d');
+    const snapToast    = document.getElementById('snapToast');
+    const pinchBar     = document.getElementById('pinchBar');
+    const hudMode      = document.getElementById('hudMode');
+    const hudState     = document.getElementById('hudState');
+    const pinchDot     = document.getElementById('pinchDot');
+    const body         = document.body;
+
+    /* ─── Gesture Config ──────────────────────────────────── */
+    const PINCH_THRESHOLD   = 0.07;   // below → pinched
+    const RELEASE_THRESHOLD = 0.11;   // above (after pinch) → snap
+    const COOLDOWN_MS       = 1500;
+    const TOAST_MS          = 1200;
+
+    let isPinching   = false;
+    let lastSnapTime = 0;
+    let isDark       = true;
+    let toastTimer   = null;
+
+    /* ─── Theme Toggle ────────────────────────────────────── */
+    function triggerSnap() {
+      const now = Date.now();
+      if (now - lastSnapTime < COOLDOWN_MS) return;
+      lastSnapTime = now;
+
+      isDark = !isDark;
+      body.classList.toggle('light-mode', !isDark);
+      hudMode.textContent = isDark ? 'Dark' : 'Light';
+
+      // Toast
+      clearTimeout(toastTimer);
+      snapToast.classList.add('show');
+      toastTimer = setTimeout(() => snapToast.classList.remove('show'), TOAST_MS);
+
+      // HUD state flash
+      hudState.textContent = '✦ Snapped!';
+      hudState.style.color = 'var(--accent)';
+      setTimeout(() => {
+        hudState.textContent = 'Ready';
+        hudState.style.color = 'var(--text-sub)';
+      }, 900);
+    }
+
+    /* ─── Distance Helper ─────────────────────────────────── */
+    function dist(a, b) {
+      const dx = a.x - b.x, dy = a.y - b.y;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /* ─── MediaPipe Results ───────────────────────────────── */
+    function onResults(results) {
+      // Sync canvas size
+      canvasEl.width  = canvasEl.offsetWidth;
+      canvasEl.height = canvasEl.offsetHeight;
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+
+      if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+        isPinching = false;
+        updatePinchUI(1, false);
+        hudState.textContent = 'No hand';
+        hudState.style.color = 'var(--text-sub)';
+        return;
+      }
+
+      const landmarks = results.multiHandLandmarks[0];
+
+      // Draw subtle landmarks on the cam circle
+      drawLandmarksOnCircle(landmarks);
+
+      const thumbTip  = landmarks[4];
+      const midTip    = landmarks[12];
+      const d         = dist(thumbTip, midTip);
+
+      // Map distance to bar (invert: close = full bar)
+      const BAR_MAX = 0.25;
+      const pct     = Math.max(0, Math.min(100, (1 - d / BAR_MAX) * 100));
+      updatePinchUI(d, pct);
+
+      // Cooldown state label
+      const onCooldown = Date.now() - lastSnapTime < COOLDOWN_MS;
+      if (!onCooldown && hudState.textContent !== '✦ Snapped!') {
+        hudState.textContent = d < PINCH_THRESHOLD ? 'Pinched…' : 'Ready';
+        hudState.style.color = d < PINCH_THRESHOLD ? 'var(--accent)' : 'var(--text-sub)';
+      }
+
+      // Snap state machine
+      if (d < PINCH_THRESHOLD) {
+        isPinching = true;
+      } else if (isPinching && d > RELEASE_THRESHOLD) {
+        isPinching = false;
+        triggerSnap();
+      }
+    }
+
+    function updatePinchUI(d, pct) {
+      const isPinched = typeof d === 'number' && d < PINCH_THRESHOLD;
+      pinchBar.style.width = pct + '%';
+      pinchBar.classList.toggle('danger', isPinched);
+      pinchDot.classList.toggle('active', isPinched);
+    }
+
+    /* ─── Draw Landmarks ──────────────────────────────────── */
+    function drawLandmarksOnCircle(lm) {
+      const w = canvasEl.width, h = canvasEl.height;
+
+      // Connection lines – subtle
+      ctx.strokeStyle = 'rgba(201,168,76,0.25)';
+      ctx.lineWidth   = 0.8;
+      const connections = window.HAND_CONNECTIONS || [
+        [0,1],[1,2],[2,3],[3,4],
+        [0,5],[5,6],[6,7],[7,8],
+        [5,9],[9,10],[10,11],[11,12],
+        [9,13],[13,14],[14,15],[15,16],
+        [13,17],[17,18],[18,19],[19,20],[0,17]
+      ];
+      connections.forEach(([i, j]) => {
+        ctx.beginPath();
+        ctx.moveTo(lm[i].x * w, lm[i].y * h);
+        ctx.lineTo(lm[j].x * w, lm[j].y * h);
+        ctx.stroke();
+      });
+
+      // Landmark dots
+      lm.forEach((p, idx) => {
+        const r = (idx === 4 || idx === 12) ? 3.5 : 1.8;
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, r, 0, Math.PI * 2);
+        ctx.fillStyle = (idx === 4 || idx === 12)
+          ? 'rgba(201,168,76,0.9)'
+          : 'rgba(255,255,255,0.5)';
+        ctx.fill();
+      });
+
+      // Line between thumb & mid finger
+      const t = lm[4], m = lm[12];
+      const d = dist(t, m);
+      ctx.beginPath();
+      ctx.moveTo(t.x * w, t.y * h);
+      ctx.lineTo(m.x * w, m.y * h);
+      ctx.strokeStyle = d < PINCH_THRESHOLD
+        ? 'rgba(201,168,76,0.9)'
+        : 'rgba(201,168,76,0.35)';
+      ctx.lineWidth = d < PINCH_THRESHOLD ? 2 : 1;
+      ctx.stroke();
+    }
+
+    /* ─── Init MediaPipe ──────────────────────────────────── */
+    const hands = new Hands({
+      locateFile: file =>
+        `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+    });
+
+    hands.setOptions({
+      maxNumHands:        1,
+      modelComplexity:    1,
+      minDetectionConfidence:  0.7,
+      minTrackingConfidence:   0.6
+    });
+
+    hands.onResults(onResults);
+
+    const camera = new Camera(videoEl, {
+      onFrame: async () => { await hands.send({ image: videoEl }); },
+      width: 180, height: 180
+    });
+    camera.start();
+  </script>
+</body>
+</html>
